@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture Portfolio Base Layer</title>
+    <style>
+      :root {
+        --paper: #efefef;
+        --ink: #1a1a1a;
+        --x: 50vw;
+        --y: 50vh;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        cursor: crosshair;
+      }
+
+      body {
+        font-family:
+          "Inter", "Helvetica Neue", Arial, sans-serif;
+        position: relative;
+        isolation: isolate;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -3;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 22% 18%, rgba(26, 26, 26, 0.035), transparent 28%),
+          radial-gradient(circle at 78% 72%, rgba(255, 255, 255, 0.45), transparent 34%),
+          linear-gradient(135deg, rgba(26, 26, 26, 0.018), transparent 48%);
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        pointer-events: none;
+        opacity: 0.58;
+        transition: opacity 140ms ease;
+        background-image:
+          linear-gradient(rgba(26, 26, 26, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.08) 1px, transparent 1px),
+          linear-gradient(rgba(26, 26, 26, 0.032) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.032) 1px, transparent 1px);
+        background-size:
+          96px 96px,
+          96px 96px,
+          24px 24px,
+          24px 24px;
+      }
+
+      body.is-project-hovering::after {
+        opacity: 0.2;
+        transition-duration: 900ms;
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .texture {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.19;
+        background-image:
+          repeating-radial-gradient(circle at 17% 23%, rgba(26, 26, 26, 0.16) 0 0.45px, transparent 0.6px 2.1px),
+          repeating-radial-gradient(circle at 83% 61%, rgba(255, 255, 255, 0.65) 0 0.5px, transparent 0.7px 2.4px);
+        mix-blend-mode: multiply;
+      }
+
+      .axis-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 140ms ease;
+        background-image:
+          linear-gradient(rgba(26, 26, 26, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.07) 1px, transparent 1px),
+          linear-gradient(rgba(26, 26, 26, 0.032) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.032) 1px, transparent 1px);
+        background-size:
+          96px 96px,
+          96px 96px,
+          24px 24px,
+          24px 24px;
+      }
+
+      .axis-grid span {
+        display: none;
+      }
+
+      .frame-label {
+        position: fixed;
+        z-index: 7;
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 9px;
+        line-height: 1.5;
+        letter-spacing: 0.15em;
+        color: var(--ink);
+        pointer-events: auto;
+        text-transform: uppercase;
+        background: rgba(239, 239, 239, 0.76);
+        backdrop-filter: blur(2px);
+      }
+
+      .frame-label.top-left {
+        top: 2rem;
+        left: 2rem;
+      }
+
+      .frame-label.bottom-left {
+        bottom: 2rem;
+        left: 2rem;
+      }
+
+      .frame-label.top-right {
+        top: 2rem;
+        right: 2rem;
+      }
+
+      .brand-name {
+        display: block;
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.28em;
+      }
+
+      .brand-subtitle {
+        display: block;
+        margin-top: 8px;
+        color: rgba(26, 26, 26, 0.62);
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.2em;
+      }
+
+      .nav-menu a,
+      .contact-link {
+        color: var(--ink);
+        text-decoration: none;
+        cursor: crosshair;
+      }
+
+      .nav-menu a {
+        position: relative;
+        padding-bottom: 6px;
+      }
+
+      .nav-menu a::after,
+      .contact-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+        background: var(--ink);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .nav-menu a:hover::after,
+      .nav-menu a:focus-visible::after,
+      .contact-link:hover::after,
+      .contact-link:focus-visible::after {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+
+      .bio-note {
+        bottom: 2rem;
+        left: 2rem;
+        max-width: min(400px, 42vw);
+        color: rgba(26, 26, 26, 0.74);
+        line-height: 1.5;
+      }
+
+      .contact-legend {
+        right: 2rem;
+        bottom: 2rem;
+        display: grid;
+        gap: 10px;
+        min-width: 250px;
+        justify-items: start;
+      }
+
+      .contact-row {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 16px;
+        align-items: baseline;
+      }
+
+      .contact-key {
+        color: rgba(26, 26, 26, 0.52);
+      }
+
+      .contact-link {
+        position: relative;
+        width: fit-content;
+        text-transform: uppercase;
+      }
+
+      .crosshair {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 140ms ease;
+      }
+
+      .crosshair::before,
+      .crosshair::after {
+        content: "";
+        position: absolute;
+        background: rgba(26, 26, 26, 0.82);
+        will-change: transform;
+      }
+
+      .crosshair::before {
+        width: 100vw;
+        height: 1px;
+        left: 0;
+        top: 0;
+        transform: translate3d(0, var(--y), 0);
+      }
+
+      .crosshair::after {
+        width: 1px;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        transform: translate3d(var(--x), 0, 0);
+      }
+
+      .coordinate-readout {
+        position: fixed;
+        left: calc(var(--x) + 12px);
+        top: calc(var(--y) + 10px);
+        z-index: 5;
+        min-width: 96px;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 9px;
+        line-height: 1;
+        letter-spacing: 0;
+        color: var(--ink);
+        pointer-events: none;
+        white-space: nowrap;
+        transform: translateZ(0);
+        opacity: 1;
+        transition: opacity 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .cursor-pin {
+        position: fixed;
+        left: var(--x);
+        top: var(--y);
+        z-index: 6;
+        width: 9px;
+        height: 9px;
+        border: 1px solid var(--ink);
+        background: var(--paper);
+        pointer-events: none;
+        transform: translate3d(-4px, -4px, 0);
+        opacity: 1;
+        transition: opacity 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body.is-project-hovering .axis-grid,
+      body.is-project-hovering .coordinate-readout {
+        opacity: 0.2;
+        transition-duration: 900ms;
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body.is-project-hovering .cursor-pin {
+        opacity: 1;
+      }
+
+      body.is-info-open .crosshair,
+      body.is-info-open .coordinate-readout,
+      body.is-info-open .cursor-pin {
+        opacity: 0.08;
+      }
+
+      .project-plot {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .project-node {
+        position: absolute;
+        left: var(--plot-x);
+        top: var(--plot-y);
+        display: grid;
+        grid-template-columns: auto;
+        gap: 0;
+        align-items: center;
+        width: max-content;
+        max-width: 24vw;
+        transform: translate3d(-18px, -18px, 0);
+        color: var(--ink);
+        border: 0;
+        padding: 18px 28px 22px 52px;
+        background: transparent;
+        cursor: crosshair;
+        pointer-events: auto;
+        text-align: left;
+        appearance: none;
+      }
+
+      .project-node span {
+        pointer-events: none;
+      }
+
+      .project-node::before,
+      .project-node::after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        background: rgba(26, 26, 26, 0.58);
+        transition:
+          background 420ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .project-node::before {
+        top: 18px;
+        width: 28px;
+        height: 1px;
+      }
+
+      .project-node::after {
+        top: 23px;
+        width: 1px;
+        height: 28px;
+      }
+
+      .plot-point {
+        position: absolute;
+        left: 18px;
+        top: 18px;
+        width: 11px;
+        height: 11px;
+        border: 1px solid rgba(26, 26, 26, 0.7);
+        background: var(--paper);
+        transform: translate3d(-5px, -5px, 0);
+        transition:
+          background 360ms cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .project-name {
+        display: block;
+        padding-top: 1px;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        white-space: normal;
+        transition:
+          letter-spacing 700ms cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .project-index {
+        display: block;
+        margin-top: 8px;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 8px;
+        line-height: 1;
+        letter-spacing: 0;
+        color: rgba(26, 26, 26, 0.58);
+      }
+
+      .project-node.is-active .project-name,
+      .project-node:focus-visible .project-name {
+        letter-spacing: 0.28em;
+      }
+
+      .project-node.is-active::before,
+      .project-node.is-active::after,
+      .project-node:focus-visible::before,
+      .project-node:focus-visible::after {
+        background: var(--ink);
+      }
+
+      .project-node.is-active::before,
+      .project-node:focus-visible::before {
+        transform: scaleX(1.16);
+      }
+
+      .project-node.is-active::after,
+      .project-node:focus-visible::after {
+        transform: scaleY(1.16);
+      }
+
+      .project-node.is-active .plot-point,
+      .project-node:focus-visible .plot-point {
+        background: var(--ink);
+        border-color: var(--ink);
+        box-shadow:
+          0 0 0 4px var(--paper),
+          0 0 0 5px rgba(26, 26, 26, 0.62);
+        transform: translate3d(-5px, -5px, 0) scale(1.04);
+      }
+
+      .project-node:focus-visible {
+        outline: 1px solid rgba(26, 26, 26, 0.52);
+        outline-offset: 12px;
+      }
+
+      .render-field {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body.is-project-hovering .render-field {
+        opacity: 1;
+      }
+
+      .render-field::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(239, 239, 239, 0.68), rgba(239, 239, 239, 0.2) 44%, rgba(239, 239, 239, 0.74)),
+          linear-gradient(0deg, rgba(239, 239, 239, 0.72), rgba(239, 239, 239, 0.2) 48%, rgba(239, 239, 239, 0.78));
+      }
+
+      .render-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(1) contrast(0.92) brightness(1.08);
+        opacity: 0.62;
+        transform: scale(1.04);
+        transition:
+          opacity 1400ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 2200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body.is-project-hovering .render-image {
+        transform: scale(1);
+      }
+
+      .project-panel {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        align-items: end;
+        pointer-events: none;
+        visibility: hidden;
+        transition: visibility 0ms linear 900ms;
+      }
+
+      .project-panel.is-open {
+        pointer-events: auto;
+        visibility: visible;
+        transition-delay: 0ms;
+      }
+
+      .panel-scrim {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        padding: 0;
+        background: rgba(239, 239, 239, 0.48);
+        opacity: 0;
+        cursor: crosshair;
+        transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .project-panel.is-open .panel-scrim {
+        opacity: 1;
+      }
+
+      .panel-sheet {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 25% 75%;
+        gap: 0;
+        background: #ffffff;
+        border-top: 1px solid rgba(26, 26, 26, 0.72);
+        box-shadow: 0 -32px 80px rgba(26, 26, 26, 0.08);
+        transform: translateY(104%);
+        transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+      }
+
+      .project-panel.is-open .panel-sheet {
+        transform: translateY(0);
+      }
+
+      .panel-copy {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        max-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: clamp(88px, 12vh, 132px) clamp(42px, 5vw, 76px) 5rem;
+        border-right: 1px solid rgba(26, 26, 26, 0.16);
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+
+      .panel-copy::-webkit-scrollbar {
+        display: none;
+      }
+
+      .panel-kicker,
+      .panel-meta,
+      .spec-label,
+      .technical-list,
+      .panel-close {
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 9px;
+        line-height: 1.35;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .panel-title {
+        margin: clamp(34px, 7vh, 74px) 0 clamp(26px, 4vh, 42px);
+        max-width: 680px;
+        font-size: clamp(24px, 3.1vw, 44px);
+        font-weight: 400;
+        line-height: 0.94;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .panel-description {
+        display: none;
+        max-width: 520px;
+        margin: 0;
+        font-size: clamp(14px, 1.25vw, 18px);
+        line-height: 1.56;
+      }
+
+      .panel-meta {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-top: clamp(38px, 7vh, 72px);
+      }
+
+      .spec-block,
+      .technical-list {
+        display: block;
+        padding-top: 12px;
+        border-top: 1px solid rgba(26, 26, 26, 0.5);
+      }
+
+      .spec-label {
+        display: block;
+        margin-bottom: 10px;
+        color: rgba(26, 26, 26, 0.48);
+      }
+
+      .spec-block:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      .spec-value {
+        display: block;
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: clamp(12px, 1vw, 15px);
+        line-height: 1.45;
+        text-transform: none;
+      }
+
+      .technical-list {
+        display: none;
+        margin: auto 0 0;
+        padding-left: 0;
+        list-style: none;
+      }
+
+      .technical-list li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+      }
+
+      .technical-list li::before {
+        content: attr(data-step);
+        color: rgba(26, 26, 26, 0.46);
+      }
+
+      .panel-gallery {
+        height: 100vh;
+        overflow-y: auto;
+        padding: clamp(88px, 12vh, 132px) clamp(34px, 4vw, 64px) clamp(48px, 6vh, 80px);
+        scroll-behavior: smooth;
+        background: #ffffff;
+      }
+
+      .panel-gallery::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .panel-gallery::-webkit-scrollbar-track {
+        background: rgba(26, 26, 26, 0.05);
+      }
+
+      .panel-gallery::-webkit-scrollbar-thumb {
+        background: rgba(26, 26, 26, 0.32);
+      }
+
+      .masonry-gallery {
+        display: grid;
+        gap: clamp(28px, 4vw, 58px);
+      }
+
+      .gallery-item {
+        display: block;
+        width: 100%;
+        margin: 0;
+      }
+
+      .gallery-item img {
+        width: 100%;
+        height: auto;
+        min-height: 240px;
+        object-fit: cover;
+        filter: grayscale(1) contrast(0.96);
+        border: 1px solid rgba(26, 26, 26, 0.16);
+        display: block;
+      }
+
+      .gallery-item.is-tall img {
+        aspect-ratio: 3 / 4;
+      }
+
+      .gallery-item.is-wide img {
+        aspect-ratio: 16 / 10;
+      }
+
+      .gallery-item.is-square img {
+        aspect-ratio: 1 / 1;
+      }
+
+      .gallery-caption {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 14px;
+        margin-top: 12px;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: 9px;
+        line-height: 1.45;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(26, 26, 26, 0.62);
+      }
+
+      .close-button {
+        width: auto;
+        height: auto;
+        padding: 13px 15px;
+        border: 1px solid rgba(26, 26, 26, 0.62);
+        background: rgba(239, 239, 239, 0.76);
+        color: var(--ink);
+        cursor: crosshair;
+        display: grid;
+        place-items: center;
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 9px;
+        line-height: 1;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        transition:
+          background 260ms ease,
+          border-color 260ms ease,
+          transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 260ms ease;
+      }
+
+      .close-button::before,
+      .close-button::after {
+        display: none;
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 1px;
+        background: var(--ink);
+        transform-origin: center;
+        transition:
+          width 260ms cubic-bezier(0.16, 1, 0.3, 1),
+          transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .close-button::before {
+        transform: rotate(45deg);
+      }
+
+      .close-button::after {
+        transform: rotate(-45deg);
+      }
+
+      .close-button:hover,
+      .close-button:focus-visible {
+        background: var(--ink);
+        border-color: var(--ink);
+        box-shadow: 0 0 0 6px rgba(26, 26, 26, 0.08);
+        transform: scale(1.08);
+      }
+
+      .close-button:hover::before,
+      .close-button:hover::after,
+      .close-button:focus-visible::before,
+      .close-button:focus-visible::after {
+        width: 16px;
+        background: var(--paper);
+      }
+
+      .close-button:hover::before,
+      .close-button:focus-visible::before {
+        transform: rotate(135deg);
+      }
+
+      .close-button:hover::after,
+      .close-button:focus-visible::after {
+        transform: rotate(45deg);
+      }
+
+      .close-button:active {
+        transform: scale(0.94);
+        box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.14);
+      }
+
+      .panel-close {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 4;
+      }
+
+      @media (max-width: 720px) {
+        body {
+          cursor: crosshair;
+        }
+
+        .frame-label {
+          font-size: 8px;
+        }
+
+        .brand-name {
+          font-size: 11px;
+        }
+
+        .nav-menu {
+          gap: 16px;
+          font-size: 8px;
+        }
+
+        .bio-note {
+          max-width: calc(100vw - 36px);
+          bottom: 72px;
+        }
+
+        .contact-legend {
+          left: 2rem;
+          right: auto;
+          min-width: 0;
+        }
+
+        .project-node {
+          max-width: 42vw;
+          padding-left: 46px;
+        }
+
+        .plot-point {
+          width: 9px;
+          height: 9px;
+        }
+
+        .project-name {
+          font-size: 8px;
+          letter-spacing: 0.14em;
+        }
+
+        .project-index {
+          margin-top: 6px;
+          font-size: 7px;
+        }
+
+        .panel-sheet {
+          height: 100vh;
+          grid-template-columns: 1fr;
+          overflow-y: auto;
+        }
+
+        .panel-copy {
+          position: relative;
+          height: auto;
+          min-height: auto;
+          border-right: 0;
+          border-bottom: 1px solid rgba(26, 26, 26, 0.16);
+          max-height: none;
+          overflow: visible;
+        }
+
+        .panel-title {
+          margin-top: 54px;
+        }
+
+        .panel-meta {
+          grid-template-columns: 1fr;
+        }
+
+        .technical-list {
+          margin-top: 36px;
+        }
+
+        .panel-gallery {
+          height: auto;
+          overflow: visible;
+        }
+
+        .masonry-gallery {
+          columns: 1;
+        }
+      }
+
+      @media (max-width: 900px), (orientation: portrait) {
+        .panel-sheet {
+          display: block;
+          overflow-y: auto;
+        }
+
+        .panel-copy {
+          position: relative;
+          top: auto;
+          height: auto;
+          min-height: auto;
+          padding: 96px 2rem 44px;
+          border-right: 0;
+          border-bottom: 1px solid rgba(26, 26, 26, 0.16);
+          max-height: none;
+          overflow: visible;
+        }
+
+        .panel-title {
+          max-width: 720px;
+        }
+
+        .panel-gallery {
+          height: auto;
+          min-height: 100vh;
+          overflow: visible;
+          padding: 44px 2rem 72px;
+        }
+      }
+
+      @media (max-aspect-ratio: 4 / 3) {
+        .panel-sheet {
+          display: block;
+          overflow-y: auto;
+        }
+
+        .panel-copy {
+          position: relative;
+          top: auto;
+          height: auto;
+          min-height: auto;
+          padding: 96px 2rem 44px;
+          border-right: 0;
+          border-bottom: 1px solid rgba(26, 26, 26, 0.16);
+          max-height: none;
+          overflow: visible;
+        }
+
+        .panel-gallery {
+          height: auto;
+          min-height: 100vh;
+          overflow: visible;
+          padding: 44px 2rem 72px;
+        }
+      }
+
+      .info-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 9999;
+        display: block;
+        background: #efefef;
+        color: var(--ink);
+        pointer-events: none;
+        visibility: hidden;
+        transform: translateX(100%);
+        overflow: hidden;
+        transition:
+          transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0ms linear 0.6s;
+      }
+
+      .info-overlay.is-open {
+        pointer-events: auto;
+        visibility: visible;
+        transform: translateX(0);
+        transition-delay: 0ms;
+      }
+
+      .info-overlay::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.62;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(26, 26, 26, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.07) 1px, transparent 1px),
+          linear-gradient(rgba(26, 26, 26, 0.032) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 26, 26, 0.032) 1px, transparent 1px);
+        background-size:
+          96px 96px,
+          96px 96px,
+          24px 24px,
+          24px 24px;
+      }
+
+      .info-close {
+        position: absolute;
+        top: 2rem;
+        right: 2rem;
+        z-index: 2;
+        width: auto;
+        height: auto;
+        padding: 13px 15px;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        white-space: nowrap;
+      }
+
+      .info-brand {
+        z-index: 2;
+      }
+
+      .info-contact {
+        z-index: 2;
+      }
+
+      .info-close::before,
+      .info-close::after {
+        display: none;
+      }
+
+      .info-content {
+        width: 100%;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(220px, 0.85fr) minmax(260px, 1fr) minmax(420px, 1.55fr);
+        gap: clamp(48px, 6vw, 104px);
+        padding: 15vh 10vw;
+        align-content: start;
+        align-items: start;
+      }
+
+      .info-column {
+        min-width: 0;
+        padding-top: 18px;
+        border-top: 1px solid rgba(26, 26, 26, 0.58);
+      }
+
+      .info-heading,
+      .info-list,
+      .info-narrative {
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .info-heading {
+        margin: 0 0 clamp(34px, 6vh, 58px);
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1;
+      }
+
+      .info-list {
+        display: grid;
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 10px;
+        line-height: 1.58;
+      }
+
+      .info-narrative {
+        max-width: 760px;
+        margin: 0;
+        font-size: clamp(13px, 1.45vw, 18px);
+        line-height: 1.6;
+      }
+
+      @media (max-width: 900px) {
+        .info-content {
+          height: 100vh;
+          grid-template-columns: 1fr;
+          gap: 34px;
+          overflow-y: auto;
+          padding: 104px 10vw 15vh;
+        }
+
+        .info-narrative {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="texture" aria-hidden="true"></div>
+    <div class="render-field" aria-hidden="true">
+      <img class="render-image" id="renderImage" alt="" />
+    </div>
+    <div class="axis-grid" aria-hidden="true"></div>
+    <main class="project-plot" id="projects" aria-label="Project coordinates">
+      <button
+        class="project-node"
+        type="button"
+        style="--plot-x: 14.5vw; --plot-y: 31.25vh"
+        data-title="Project Eagle"
+        data-index="X 01 / Y 03"
+        data-meta="Civic Massing / Light Well / 2026"
+        data-image="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=90"
+        data-description="A precise study in vertical rhythm, shadow tolerance, and public threshold. The scheme treats circulation as a measured void carved through a dense urban envelope."
+      >
+        <span class="plot-point" aria-hidden="true"></span>
+        <span>
+          <span class="project-name">Project Eagle</span>
+          <span class="project-index">X 01 / Y 03</span>
+        </span>
+      </button>
+      <button
+        class="project-node"
+        type="button"
+        style="--plot-x: 37.5vw; --plot-y: 62.5vh"
+        data-title="Project Possum"
+        data-index="X 04 / Y 04"
+        data-meta="Residential Frame / Courtyard / 2025"
+        data-image="https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=2400&q=90"
+        data-description="A quiet residential prototype organized around filtered privacy, planted voids, and a restrained material register that keeps the plan legible."
+      >
+        <span class="plot-point" aria-hidden="true"></span>
+        <span>
+          <span class="project-name">Project Possum</span>
+          <span class="project-index">X 04 / Y 04</span>
+        </span>
+      </button>
+      <button
+        class="project-node"
+        type="button"
+        style="--plot-x: 61.5vw; --plot-y: 28.125vh"
+        data-title="Project Supa Expansion"
+        data-index="X 07 / Y 03"
+        data-meta="Adaptive Reuse / Retail Volume / 2026"
+        data-image="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=2400&q=90"
+        data-description="An expansion strategy that splices new program into an existing structural grid, using long-span clarity and calibrated translucency to preserve orientation."
+      >
+        <span class="plot-point" aria-hidden="true"></span>
+        <span>
+          <span class="project-name">Project Supa Expansion</span>
+          <span class="project-index">X 07 / Y 03</span>
+        </span>
+      </button>
+      <button
+        class="project-node"
+        type="button"
+        style="--plot-x: 78.5vw; --plot-y: 56.25vh"
+        data-title="Malaysia JB Office"
+        data-index="X 10 / Y 04"
+        data-meta="Workplace / Tropical Envelope / 2026"
+        data-image="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=2400&q=90"
+        data-description="A workplace study balancing deep shade, flexible floor plates, and a high-performance facade tuned for humid heat and layered urban views."
+      >
+        <span class="plot-point" aria-hidden="true"></span>
+        <span>
+          <span class="project-name">Malaysia JB Office</span>
+          <span class="project-index">X 10 / Y 04</span>
+        </span>
+      </button>
+    </main>
+    <div class="crosshair" aria-hidden="true"></div>
+    <div class="cursor-pin" aria-hidden="true"></div>
+    <div class="coordinate-readout" id="coordinates" aria-live="off">X: 000 / Y: 000</div>
+    <header class="frame-label top-left" aria-label="Portfolio identity">
+      <span class="brand-name">NAOMI ZHANG</span>
+      <span class="brand-subtitle">ARCHITECTURAL &amp; INTERIOR DESIGN</span>
+    </header>
+    <nav class="frame-label top-right nav-menu" aria-label="Primary navigation">
+      <a href="#projects">PROJECTS</a>
+      <a href="#info" id="infoTrigger">INFO</a>
+    </nav>
+    <aside class="frame-label bio-note" id="info" aria-label="Profile note">
+      PROFILE // SEED: SYDNEY, AU. SPEC: DESIGN STRATEGY &amp; BIM EXECUTION.
+      FOCUSING ON THE INTERSECTION OF HIGH-END RETAIL/COMMERCIAL SPATIAL
+      STORYTELLING AND EXTREME TECHNICAL ACCURACY.
+    </aside>
+    <aside class="frame-label contact-legend" aria-label="Contact legend">
+      <span class="contact-row">
+        <span class="contact-key">CONNECT //</span>
+        <a class="contact-link" href="mailto:hello@naomizhang.com">HELLO@NAOMIZHANG.COM</a>
+      </span>
+      <span class="contact-row">
+        <span class="contact-key">NETWORK //</span>
+        <a class="contact-link" href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN</a>
+      </span>
+    </aside>
+    <section class="info-overlay" id="infoOverlay" aria-hidden="true" aria-labelledby="infoTitle">
+      <header class="frame-label top-left info-brand" aria-label="Info identity">
+        <span class="brand-name">NAOMI ZHANG</span>
+        <span class="brand-subtitle">ARCHITECTURAL &amp; INTERIOR DESIGN</span>
+      </header>
+      <button class="close-button info-close" id="infoClose" type="button" aria-label="Close info panel">CLOSE [X]</button>
+      <aside class="frame-label contact-legend info-contact" aria-label="Info contact legend">
+        <span class="contact-row">
+          <span class="contact-key">CONNECT //</span>
+          <a class="contact-link" href="mailto:hello@naomizhang.com">HELLO@NAOMIZHANG.COM</a>
+        </span>
+        <span class="contact-row">
+          <span class="contact-key">NETWORK //</span>
+          <a class="contact-link" href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN</a>
+        </span>
+      </aside>
+      <div class="info-content" role="dialog" aria-modal="true">
+        <section class="info-column">
+          <h2 class="info-heading" id="infoTitle">CHRONOLOGY</h2>
+          <ul class="info-list">
+            <li>2025-PRESENT // ARCHITECTURAL DESIGNER, CASTLERY</li>
+            <li>2023 // MASTER OF ARCHITECTURE, THE UNIVERSITY OF SYDNEY</li>
+          </ul>
+        </section>
+        <section class="info-column">
+          <h2 class="info-heading">CAPABILITIES</h2>
+          <ul class="info-list">
+            <li>DESIGN STRATEGY &amp; RETAIL/COMMERCIAL FIT-OUTS</li>
+            <li>BIM (BUILDING INFORMATION MODELING) STANDARDS</li>
+            <li>CONSTRUCTION METHODOLOGIES &amp; COORDINATION</li>
+            <li>DETAILED CONSTRUCTION DRAWINGS &amp; SITE DATA</li>
+          </ul>
+        </section>
+        <section class="info-column">
+          <h2 class="info-heading">RECOGNITION / INTENT</h2>
+          <p class="info-narrative">
+            STRADDLING THE LINE BETWEEN AVANT-GARDE COMMERCIAL DESIGN AND RAW
+            STRUCTURAL PRAGMATISM. SPECIALIZING IN ENSURING ADVANCED SPATIAL
+            VISIONS EXPAND FLUSH INTO SECURE REAL-WORLD REALIZATION WITH
+            MAXIMUM TECHNICAL ACCURACY.
+          </p>
+        </section>
+      </div>
+    </section>
+    <section class="project-panel" id="projectPanel" aria-hidden="true">
+      <button class="panel-scrim" type="button" aria-label="Close project panel"></button>
+      <div class="panel-sheet" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <button class="close-button panel-close" type="button" aria-label="Close project panel">CLOSE [X]</button>
+        <aside class="panel-copy">
+          <div class="panel-kicker" id="panelIndex">X 00 / Y 00</div>
+          <h1 class="panel-title" id="panelTitle">Project</h1>
+          <p class="panel-description" id="panelDescription"></p>
+          <div class="panel-meta" id="panelMeta" aria-label="Project metadata"></div>
+          <ul class="technical-list" id="panelTechnical"></ul>
+        </aside>
+        <div class="panel-gallery">
+          <div class="masonry-gallery" id="panelGallery"></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      const root = document.documentElement;
+      const body = document.body;
+      const readout = document.getElementById("coordinates");
+      const grid = document.querySelector(".axis-grid");
+      const projectNodes = document.querySelectorAll(".project-node");
+      const renderImage = document.getElementById("renderImage");
+      const panel = document.getElementById("projectPanel");
+      const panelIndex = document.getElementById("panelIndex");
+      const panelTitle = document.getElementById("panelTitle");
+      const panelDescription = document.getElementById("panelDescription");
+      const panelMeta = document.getElementById("panelMeta");
+      const panelTechnical = document.getElementById("panelTechnical");
+      const panelGallery = document.getElementById("panelGallery");
+      const panelCloseButtons = panel.querySelectorAll(".panel-close, .panel-scrim");
+      const infoTrigger = document.getElementById("infoTrigger");
+      const infoOverlay = document.getElementById("infoOverlay");
+      const infoClose = document.getElementById("infoClose");
+      const projectDetails = {
+        "Project Eagle": {
+          location: "Singapore",
+          year: "2026",
+          brand: "Civic clarity expressed through a restrained vertical datum, precise arrival sequence, and a luminous public core.",
+          technical: [
+            "BIM envelope coordination across facade mullion grids and slab-edge tolerances.",
+            "Linear lighting specification mapped to public circulation and lift-lobby thresholds.",
+            "Primary structural axes aligned with the public void to reduce transfer complexity."
+          ],
+          gallery: [
+            {
+              type: "Interior render",
+              caption: "Atrium threshold with calibrated daylight gradient",
+              shape: "is-tall",
+              image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=90"
+            },
+            {
+              type: "Material board",
+              caption: "Charcoal metal, pale stone, low-sheen glass",
+              shape: "is-square",
+              image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=90"
+            },
+            {
+              type: "Section study",
+              caption: "Vertical public void and facade rhythm",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1900&q=90"
+            },
+            {
+              type: "Render detail",
+              caption: "Lift lobby surface transition",
+              shape: "is-tall",
+              image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=90"
+            }
+          ]
+        },
+        "Project Possum": {
+          location: "Melbourne",
+          year: "2025",
+          brand: "Domestic quietness framed as a sequence of private courts, matte materials, and deliberately compressed thresholds.",
+          technical: [
+            "Courtyard glazing coordinated against privacy setbacks and cross-ventilation paths.",
+            "Warm-dim lighting grid layered with concealed task illumination.",
+            "Joinery datum aligned through living, pantry, and stair storage walls."
+          ],
+          gallery: [
+            {
+              type: "Interior render",
+              caption: "Living court with filtered afternoon light",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1900&q=90"
+            },
+            {
+              type: "Material board",
+              caption: "Oiled timber, limewash, honed stone, woven textile",
+              shape: "is-square",
+              image: "https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1600&q=90"
+            },
+            {
+              type: "Construction section",
+              caption: "Roof light, privacy wall, and internal courtyard alignment",
+              shape: "is-tall",
+              image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1800&q=90"
+            },
+            {
+              type: "Detail render",
+              caption: "Kitchen threshold and storage wall datum",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1900&q=90"
+            }
+          ]
+        },
+        "Project Supa Expansion": {
+          location: "Sydney",
+          year: "2026",
+          brand: "Expansion as continuity: new retail volume reads as a clean insertion into an existing operational shell.",
+          technical: [
+            "Existing structural grid reconciled with new tenancy bay modules and services runs.",
+            "BIM clash checks focused on overhead services, signage zones, and fire egress clearances.",
+            "Facade transparency tuned to preserve orientation from primary pedestrian approaches."
+          ],
+          gallery: [
+            {
+              type: "Exterior render",
+              caption: "Retail edge with translucent volume and retained grid logic",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1900&q=90"
+            },
+            {
+              type: "Material board",
+              caption: "Polycarbonate, brushed aluminum, concrete, signal glass",
+              shape: "is-square",
+              image: "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?auto=format&fit=crop&w=1600&q=90"
+            },
+            {
+              type: "Technical section",
+              caption: "Long-span roof interface and services coordination",
+              shape: "is-tall",
+              image: "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1800&q=90"
+            },
+            {
+              type: "Interior render",
+              caption: "Expanded circulation spine and tenancy frontage",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1900&q=90"
+            }
+          ]
+        },
+        "Malaysia JB Office": {
+          location: "Johor Bahru",
+          year: "2026",
+          brand: "A tropical workplace identity built around shade, breathable edges, and a measured corporate restraint.",
+          technical: [
+            "Facade fins aligned to solar orientation and workstation planning modules.",
+            "Lighting specification grid balanced for collaborative areas, focus zones, and client rooms.",
+            "Ceiling services coordinated to preserve long sightlines across flexible floor plates."
+          ],
+          gallery: [
+            {
+              type: "Workplace render",
+              caption: "Open studio with shaded perimeter and layered views",
+              shape: "is-tall",
+              image: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1800&q=90"
+            },
+            {
+              type: "Material board",
+              caption: "Acoustic textile, pale terrazzo, dark metal, warm timber",
+              shape: "is-square",
+              image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=90"
+            },
+            {
+              type: "Construction section",
+              caption: "Tropical facade depth and ceiling service zone",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?auto=format&fit=crop&w=1900&q=90"
+            },
+            {
+              type: "Meeting suite",
+              caption: "Client room with controlled glare and acoustic finish",
+              shape: "is-wide",
+              image: "https://images.unsplash.com/photo-1497366412874-3415097a27e7?auto=format&fit=crop&w=1900&q=90"
+            }
+          ]
+        }
+      };
+
+      for (let index = 0; index < 96; index += 1) {
+        grid.appendChild(document.createElement("span"));
+      }
+
+      let pointerX = Math.round(window.innerWidth / 2);
+      let pointerY = Math.round(window.innerHeight / 2);
+      let frame = 0;
+      let isProjectHovering = false;
+
+      function render() {
+        frame = 0;
+        readout.textContent = `X: ${pointerX} / Y: ${pointerY}`;
+      }
+
+      function queueRender() {
+        if (frame) return;
+        frame = window.requestAnimationFrame(render);
+      }
+
+      function updatePointer(event) {
+        pointerX = Math.round(event.clientX);
+        pointerY = Math.round(event.clientY);
+        root.style.setProperty("--x", `${pointerX}px`);
+        root.style.setProperty("--y", `${pointerY}px`);
+        queueRender();
+      }
+
+      function activateProject(project) {
+        isProjectHovering = true;
+        project.classList.add("is-active");
+        body.classList.add("is-project-hovering");
+        renderImage.src = project.dataset.image;
+        renderImage.alt = `${project.dataset.title} architectural render`;
+        queueRender();
+      }
+
+      function deactivateProject(project) {
+        isProjectHovering = false;
+        project.classList.remove("is-active");
+        body.classList.remove("is-project-hovering");
+        queueRender();
+      }
+
+      function openProject(project) {
+        const details = projectDetails[project.dataset.title];
+
+        panelIndex.textContent = project.dataset.index;
+        panelTitle.textContent = project.dataset.title;
+        panelDescription.textContent = project.dataset.description;
+        panelMeta.innerHTML = [
+          ["Project // Name", project.dataset.title],
+          ["Location // Site Data", details.location],
+          ["Brand Strategy // Strategic Direction", details.brand],
+          ["Technical Highlights // BIM Coordination, Fixture Alignments, Material Specifications", details.technical.join(", ")]
+        ]
+          .map(
+            ([label, value]) =>
+              `<span class="spec-block"><span class="spec-label">${label}</span><span class="spec-value">${value}</span></span>`
+          )
+          .join("");
+        panelTechnical.innerHTML = "";
+        panelGallery.innerHTML = details.gallery.slice(0, 3)
+          .map(
+            (item, index) => `
+              <figure class="gallery-item ${item.shape}">
+                <img src="${item.image}" alt="${project.dataset.title} ${item.type}" loading="lazy" />
+                <figcaption class="gallery-caption">
+                  <span>${String(index + 1).padStart(2, "0")}</span>
+                  <span>${
+                    [
+                      "IMAGE 1: HIGH-RES INTERIOR COMMERCIAL RENDER",
+                      "IMAGE 2: TACTILE MATERIAL SAMPLE BOARD",
+                      "IMAGE 3: DETAILED CONSTRUCTION DRAWING / CAD SECTION"
+                    ][index]
+                  }<br />${item.caption}</span>
+                </figcaption>
+              </figure>
+            `
+          )
+          .join("");
+        document.querySelector(".panel-gallery").scrollTop = 0;
+        document.querySelector(".panel-sheet").scrollTop = 0;
+
+        panel.classList.add("is-open");
+        panel.setAttribute("aria-hidden", "false");
+      }
+
+      function closeProject() {
+        panel.classList.remove("is-open");
+        panel.setAttribute("aria-hidden", "true");
+      }
+
+      function openInfo(event) {
+        if (event) event.preventDefault();
+        closeProject();
+        infoOverlay.classList.add("is-open");
+        infoOverlay.setAttribute("aria-hidden", "false");
+        body.classList.add("is-info-open");
+      }
+
+      function closeInfo() {
+        infoOverlay.classList.remove("is-open");
+        infoOverlay.setAttribute("aria-hidden", "true");
+        body.classList.remove("is-info-open");
+      }
+
+      projectNodes.forEach((project) => {
+        project.addEventListener("pointerenter", () => activateProject(project));
+        project.addEventListener("pointerleave", () => deactivateProject(project));
+        project.addEventListener("focus", () => activateProject(project));
+        project.addEventListener("blur", () => deactivateProject(project));
+        project.addEventListener("click", () => openProject(project));
+      });
+
+      panelCloseButtons.forEach((button) => {
+        button.addEventListener("click", closeProject);
+      });
+
+      panel.addEventListener("click", (event) => {
+        if (event.target.closest(".panel-close")) closeProject();
+      });
+
+      infoTrigger.addEventListener("click", openInfo);
+      infoClose.addEventListener("click", closeInfo);
+
+      window.addEventListener("pointermove", updatePointer, { passive: true });
+      window.addEventListener("pointerdown", updatePointer, { passive: true });
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeInfo();
+          closeProject();
+        }
+      });
+      window.addEventListener("resize", () => {
+        pointerX = Math.round(window.innerWidth / 2);
+        pointerY = Math.round(window.innerHeight / 2);
+        root.style.setProperty("--x", `${pointerX}px`);
+        root.style.setProperty("--y", `${pointerY}px`);
+        render();
+      });
+
+      root.style.setProperty("--x", `${pointerX}px`);
+      root.style.setProperty("--y", `${pointerY}px`);
+      render();
+
+      if (window.location.hash === "#info") {
+        openInfo();
+      }
+    </script>
+  </body>
+</html>
